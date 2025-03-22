@@ -1,7 +1,8 @@
-import org.junit.Test
+
+import org.junit.jupiter.api.Test
 import java.io.File
 
-class Test
+class BasicTest
 {
     private val dir = File("plugins/")
 

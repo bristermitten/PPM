@@ -1,6 +1,8 @@
 package me.bristermitten.ppm.entity.meta
 
 import org.bukkit.plugin.java.JavaPlugin
+import org.yaml.snakeyaml.DumperOptions
+import org.yaml.snakeyaml.LoaderOptions
 import org.yaml.snakeyaml.Yaml
 import org.yaml.snakeyaml.constructor.CustomClassLoaderConstructor
 import org.yaml.snakeyaml.representer.Representer
@@ -13,8 +15,8 @@ class PluginYMLMetadataParser(
 {
 
 	private val yaml = Yaml(
-            CustomClassLoaderConstructor(LocalPackageMetadata::class.java, plugin.javaClass.classLoader),
-            Representer().apply {
+            CustomClassLoaderConstructor(LocalPackageMetadata::class.java, plugin.javaClass.classLoader, LoaderOptions()),
+            Representer(DumperOptions()).apply {
                 propertyUtils.isSkipMissingProperties = true
             })
 
