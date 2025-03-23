@@ -18,8 +18,13 @@ dependencies {
 	compileOnly("org.spigotmc:spigot-api:1.21.4-R0.1-SNAPSHOT")
 	implementation("org.jetbrains.kotlin:kotlin-stdlib")
 
-	implementation("com.squareup.retrofit2:retrofit:2.9.0")
-	implementation("com.squareup.retrofit2:converter-gson:2.9.0")
+
+	implementation("com.squareup.retrofit2:retrofit:2.11.0") {
+		exclude(group = "com.squareup.okhttp3", module = "okhttp")
+		exclude(group = "com.squareup.okio", module = "okio")
+	}
+	implementation("com.squareup.okhttp3:okhttp:4.9.2")
+	implementation("com.squareup.retrofit2:converter-gson:2.11.0")
 	implementation("org.apache.commons:commons-text:1.10.0")
 
 
@@ -61,4 +66,5 @@ tasks {
 		relocate("co.aikar.commands", "me.bristermitten.ppm.acf")
 		relocate("co.aikar.locales", "me.bristermitten.ppm.locales")
 	}
+
 }
