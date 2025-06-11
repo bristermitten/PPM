@@ -12,7 +12,10 @@ class PluginYMLMetadataExtractor<Id : PackageId>(
 	private val pluginYMLMetadataParser: PluginYMLMetadataParser,
 	private val packageRepository: AbstractPackageRepository<Id>
 ) : LocalMetadataExtractor<Id> {
-	override suspend fun extractMetadata(pluginFile: Path, packageManager: PackageManager<Id>): LocalPackageMetadata<Id> {
+	override suspend fun extractMetadata(
+		pluginFile: Path,
+		packageManager: PackageManager
+	): LocalPackageMetadata<Id> {
 		val meta = pluginYMLMetadataParser.extractMetadata(pluginFile)
 
 		val dependencies = downloadDependencies(meta.name, meta.depend, packageManager)
@@ -28,12 +31,12 @@ class PluginYMLMetadataExtractor<Id : PackageId>(
 	private suspend fun downloadDependencies(
 		source: String,
 		dependencies: Set<String>,
-		packageManager: PackageManager<Id>
+		packageManager: PackageManager
 	): Set<Package<Id>> {
 		return dependencies.mapNotNull {
-			val byName = packageRepository.searchByName(it).execute().body()
+			val byName = packageRepository.searchByName(it)
 
-			val matchingDependency = byName?.minBy { dependency ->
+			val matchingDependency = byName.minByOrNull { dependency ->
 				dependency.name.distanceTo(it)
 			}
 

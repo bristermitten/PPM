@@ -1,24 +1,34 @@
-import me.bristermitten.ppm.inject.RepositoryFactory
+import com.google.inject.Guice
+import com.google.inject.Injector
+import dev.misfitlabs.kotlinguice4.getInstance
+import kotlinx.coroutines.runBlocking
+import me.bristermitten.ppm.inject.PPMModule
+import me.bristermitten.ppm.repository.GithubReleasesApi
 import me.bristermitten.ppm.repository.GithubReleasesPackageRepository
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 
 class BasicTest {
 
-	@Test
-	fun test() {
-		val repo = GithubReleasesPackageRepository("EssentialsX", "essentials", RepositoryFactory().createGithubRepo())
+	val injector: Injector = Guice.createInjector(
+		PPMModule()
+	)
 
-		val packages = repo.getAll.execute().body()!!
+	@Test
+	fun test() = runBlocking {
+		val repo =
+			GithubReleasesPackageRepository("EssentialsX", "essentials", injector.getInstance<GithubReleasesApi>())
+
+		val packages = repo.getAll()
 
 		assertEquals(9, packages.size)
 
 		val firstPackage = packages.first()
-		val packageByID = repo.getById(firstPackage.id).execute().body()!!
+		val packageByID = repo.getById(firstPackage.id)
 		assertEquals(firstPackage, packageByID)
 
-		val byName = (repo.searchByName("EssentialsX").execute().body())
+		val byName = repo.searchByName("EssentialsX")
 
-		assertEquals(9, byName?.size)
+		assertEquals(9, byName.size)
 	}
 }

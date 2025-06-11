@@ -5,9 +5,7 @@ import me.bristermitten.ppm.entity.Package
 import me.bristermitten.ppm.entity.PackageId
 import me.bristermitten.ppm.entity.meta.RemotePackageMetadata
 import me.bristermitten.ppm.entity.parseVersion
-import me.bristermitten.ppm.inject.RepositoryFactory
-import me.bristermitten.ppm.util.constCall
-import me.bristermitten.ppm.util.map
+import me.bristermitten.ppm.inject.APIFactory
 import okhttp3.ResponseBody
 import retrofit2.Call
 import retrofit2.http.GET
@@ -24,36 +22,31 @@ import retrofit2.http.Path
 class GithubReleasesPackageRepository(
 	private val owner: String,
 	private val repo: String,
-	private val api: GithubReleasesApi = RepositoryFactory().createGithubRepo()
+	private val api: GithubReleasesApi
 ) : PackageRepository<GithubPackageId> {
 
-	override val getAll: Call<out Set<Package<GithubPackageId>>>
-		get() = api.getLatestRelease(owner, repo).map {
-			getPackagesFromRelease(it)
-		}
+	override suspend fun getAll(): Set<Package<GithubPackageId>> =
+		getPackagesFromRelease(api.getLatestRelease(owner, repo))
 
-	override fun getById(id: PackageId): Call<out Package<GithubPackageId>?> {
+	override suspend fun getById(id: PackageId): Package<GithubPackageId>? {
 		if (id !is GithubPackageId) {
-			return constCall(null)
+			return null
 		}
 		@Suppress("UNCHECKED_CAST")
-		return getByIdExact(id) as Call<out Package<GithubPackageId>?>
+		return getByIdExact(id)
 	}
 
-	override fun getByIdExact(id: GithubPackageId): Call<Package<GithubPackageId>?> {
-		return api.getRelease(owner, repo, id.releaseID).map {
-			getPackagesFromRelease(it).firstOrNull()
-		}
+	override suspend fun getByIdExact(id: GithubPackageId): Package<GithubPackageId>? {
+		return getPackagesFromRelease(api.getRelease(owner, repo, id.releaseID)).firstOrNull()
 	}
 
 	/**
 	 * When searching for name on github, we usually search the _assets_ rather than the releases.
 	 */
-	override fun searchByName(name: String): Call<out Set<Package<GithubPackageId>>> {
-		return getAll.map {
-			it.filter { asset -> asset.name.contains(name) }
-				.toSet()
-		}
+	override suspend fun searchByName(name: String): Set<Package<GithubPackageId>> {
+		return getAll()
+			.filter { asset -> asset.name.contains(name, true) }
+			.toSet()
 	}
 
 
@@ -97,13 +90,17 @@ data class GithubPackageId(
 
 interface GithubReleasesApi {
 	@GET("repos/{owner}/{repo}/releases")
-	fun getReleases(@Path("owner") owner: String, @Path("repo") repo: String): Call<List<GithubRelease>>
+	suspend fun getReleases(@Path("owner") owner: String, @Path("repo") repo: String): List<GithubRelease>
 
 	@GET("repos/{owner}/{repo}/releases/{id}")
-	fun getRelease(@Path("owner") owner: String, @Path("repo") repo: String, @Path("id") id: Long): Call<GithubRelease>
+	suspend fun getRelease(
+		@Path("owner") owner: String,
+		@Path("repo") repo: String,
+		@Path("id") id: Long
+	): GithubRelease
 
 	@GET("repos/{owner}/{repo}/releases/latest")
-	fun getLatestRelease(@Path("owner") owner: String, @Path("repo") repo: String): Call<GithubRelease>
+	suspend fun getLatestRelease(@Path("owner") owner: String, @Path("repo") repo: String): GithubRelease
 
 	@GET("repos/{owner}/{repo}/releases/assets/{assetId}")
 	fun getAsset(

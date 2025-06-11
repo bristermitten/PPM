@@ -11,10 +11,10 @@ import java.util.zip.ZipFile
 import kotlin.io.path.copyTo
 import kotlin.io.path.deleteIfExists
 
-class PluginPackageManager(
+class PluginPackageManager<Id : PackageId>(
 	private val packageDownloader: PackageDownloader<PackageId>,
-	private val metadataExtractor: LocalMetadataExtractor<PackageId>
-) : PackageManager<PackageId> {
+	private val metadataExtractor: LocalMetadataExtractor<Id>
+) : PackageManager {
 	override suspend fun installPackage(toDownload: Package<PackageId>) {
 		val downloadedPackage = packageDownloader.download(toDownload)
 

@@ -38,6 +38,7 @@ class GithubTest(private val mockWebServer: MockWebServer) {
 	fun setup() {
 		mockWebServer.dispatcher = object : Dispatcher() {
 			override fun dispatch(request: RecordedRequest): MockResponse {
+				@Suppress("KotlinConstantConditions")
 				when (val path = request.path ?: "/") {
 					"/repos/EssentialsX/essentials/releases" -> {
 						return MockResponse.Builder().body(essentialsXReleasesJson).build()
@@ -84,7 +85,7 @@ class GithubTest(private val mockWebServer: MockWebServer) {
 	}
 
 	@Test
-	fun test() {
+	fun test() = runBlocking {
 		val retrofit =
 			Retrofit.Builder().addConverterFactory(GsonConverterFactory.create()).baseUrl(mockWebServer.url("")).build()
 
@@ -93,13 +94,12 @@ class GithubTest(private val mockWebServer: MockWebServer) {
 
 
 		val packageRepo = GithubReleasesPackageRepository("EssentialsX", "essentials", api)
-		val packages = packageRepo.getAll.execute().body()!!
+		val packages = packageRepo.getAll()
 		assertEquals(9, packages.size)
 
-		runBlocking {
-			val body = packageRepo.getPackageContents(packages.first().id)
-			assertEquals("application/zip", body.contentType()?.toString())
-		}
+
+		val body = packageRepo.getPackageContents(packages.first().id)
+		assertEquals("application/zip", body.contentType()?.toString())
 
 	}
 }

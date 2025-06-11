@@ -5,6 +5,8 @@ import co.aikar.commands.annotation.CommandAlias
 import co.aikar.commands.annotation.Default
 import co.aikar.commands.annotation.Description
 import co.aikar.commands.annotation.Subcommand
+import kotlinx.coroutines.runBlocking
+import me.bristermitten.ppm.entity.PackageId
 import me.bristermitten.ppm.service.AggregateRepository
 import me.bristermitten.ppm.util.distanceTo
 import org.bukkit.ChatColor
@@ -12,7 +14,7 @@ import org.bukkit.command.CommandSender
 
 @CommandAlias("ppm")
 class PPMCommand(
-	private val packageManager: AggregateRepository
+	private val repository: AggregateRepository
 ) : BaseCommand() {
 	@Default
 	fun default() {
@@ -22,11 +24,11 @@ class PPMCommand(
 
 	@Subcommand("search|s")
 	@Description("Search for plugins by name")
-	fun search(sender: CommandSender, packageName: String) {
-		val found = packageManager.searchByName(packageName).execute().body()
-		if (found == null) {
+	fun search(sender: CommandSender, packageName: String) = runBlocking {
+		val found = repository.searchByName(packageName)
+		if (found.isEmpty()) {
 			sender.sendMessage("${ChatColor.RED}No packages found with name $packageName")
-			return
+			return@runBlocking
 		}
 
 		found.sortedBy {
@@ -38,32 +40,36 @@ class PPMCommand(
 
 	@Subcommand("searchinstall|si")
 	@Description("Search for plugins by name, and install the first matching one")
-	fun install(sender: CommandSender, packageName: String) {
-//		val found = packageManager.searchByName(packageName).execute().body()
-//		val first = found?.minByOrNull {
-//			it.name.distanceTo(packageName)
-//		}
-//		if (first == null) {
-//			sender.sendMessage("${ChatColor.RED}No package found with name $packageName")
-//			return
-//		}
-//
-//		sender.sendMessage("${ChatColor.GREEN}Installing $packageName...")
-//		packageManager.installPackage(first)
-//		sender.sendMessage("${ChatColor.GREEN}Done!")
+	fun install(sender: CommandSender, packageName: String) = runBlocking {
+		val found = repository.searchByName(packageName)
+		val first = found.minByOrNull {
+			it.name.distanceTo(packageName)
+		}
+		if (first == null) {
+			sender.sendMessage("${ChatColor.RED}No package found with name $packageName")
+			return@runBlocking
+		}
+
+		sender.sendMessage("${ChatColor.GREEN}Installing $packageName...")
+		runBlocking {
+			repository.installPackage(first)
+			sender.sendMessage("${ChatColor.GREEN}Done!")
+		}
 	}
 
 	@Subcommand("install|i")
 	@Description("Install a package by its numerical id")
-	fun install(sender: CommandSender, packageId: Long) {
-//		val found = packageManager.getById(packageId).execute().body()
-//		if (found == null) {
-//			sender.sendMessage("${ChatColor.RED}No package found with ID $packageId")
-//			return
-//		}
-//
-//		sender.sendMessage("${ChatColor.GREEN}Installing ${found.name}...")
-//		packageManager.installPackage(found)
-//		sender.sendMessage("${ChatColor.GREEN}Done!")
+	fun install(sender: CommandSender, packageId: PackageId) = runBlocking {
+		val found = repository.getById(packageId)
+		if (found == null) {
+			sender.sendMessage("${ChatColor.RED}No package found with ID $packageId")
+			return@runBlocking
+		}
+
+		sender.sendMessage("${ChatColor.GREEN}Installing ${found.name}...")
+		runBlocking {
+			repository.installPackage(found)
+			sender.sendMessage("${ChatColor.GREEN}Done!")
+		}
 	}
 }

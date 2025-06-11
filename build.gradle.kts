@@ -12,12 +12,20 @@ repositories {
 	maven(("https://hub.spigotmc.org/nexus/content/repositories/snapshots/"))
 	maven("https://oss.sonatype.org/content/groups/public/")
 	maven("https://repo.aikar.co/content/groups/aikar/")
+	maven("https://repo.bristermitten.me/public/")
 }
 
 dependencies {
 	compileOnly("org.spigotmc:spigot-api:1.21.4-R0.1-SNAPSHOT")
 	implementation("org.jetbrains.kotlin:kotlin-stdlib")
 	implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")
+
+	//mittenlib
+	implementation("me.bristermitten:mittenlib-core:4.2.2-SNAPSHOT")
+	implementation("me.bristermitten:mittenlib-commands:4.2.2-SNAPSHOT")
+	implementation("dev.misfitlabs.kotlinguice4:kotlin-guice:3.0.0")  {
+		exclude(group = "com.google.inject", module = "guice")
+	}
 
 
 	implementation("com.squareup.retrofit2:retrofit:3.0.0")

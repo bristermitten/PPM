@@ -1,11 +1,16 @@
 package me.bristermitten.ppm.entity.spigot
 
+import com.google.gson.annotations.JsonAdapter
 import com.google.gson.annotations.SerializedName
+import com.google.gson.stream.JsonReader
+import com.google.gson.stream.JsonWriter
+import me.bristermitten.mittenlib.files.json.ExtraTypeAdapter
 import me.bristermitten.ppm.entity.Package
 import me.bristermitten.ppm.entity.PackageId
 import me.bristermitten.ppm.entity.SpigotResourceVersion
 import me.bristermitten.ppm.entity.meta.Rating
 import me.bristermitten.ppm.entity.meta.RemotePackageMetadata
+import java.lang.reflect.Type
 
 data class SpigotPackage(
 	override val id: SpigotPackageId = SpigotPackageId(-1),
@@ -38,7 +43,35 @@ data class SpigotPackage(
 
 }
 
+
+@JsonAdapter(SpigotPackageIdAdapter::class)
 data class SpigotPackageId(
 	override val numericId: Long = -1
-) : PackageId {
+) : PackageId
+
+object SpigotPackageIdAdapter : ExtraTypeAdapter<SpigotPackageId>() {
+	override fun type(): Type? {
+		return SpigotPackageId::class.java
+	}
+
+	override fun write(
+		out: JsonWriter,
+		value: SpigotPackageId?
+	) {
+		if (value == null) {
+			out.nullValue()
+			return
+		}
+		out.value(value.numericId)
+	}
+
+	override fun read(reader: JsonReader): SpigotPackageId? {
+		if (reader.peek() == com.google.gson.stream.JsonToken.NULL) {
+			reader.nextNull()
+			return null
+		}
+		val numericId = reader.nextLong()
+		return SpigotPackageId(numericId)
+	}
+
 }
