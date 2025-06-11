@@ -1,5 +1,5 @@
 plugins {
-	kotlin("jvm") version "2.1.20"
+	kotlin("jvm") version "2.1.21"
 	id("com.gradleup.shadow") version ("9.0.0-beta11")
 	id("xyz.jpenilla.run-paper") version "2.3.1"
 	id("de.eldoria.plugin-yml.bukkit") version "0.7.1"
@@ -17,14 +17,13 @@ repositories {
 dependencies {
 	compileOnly("org.spigotmc:spigot-api:1.21.4-R0.1-SNAPSHOT")
 	implementation("org.jetbrains.kotlin:kotlin-stdlib")
+	implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")
 
 
-	implementation("com.squareup.retrofit2:retrofit:2.11.0") {
-		exclude(group = "com.squareup.okhttp3", module = "okhttp")
-		exclude(group = "com.squareup.okio", module = "okio")
-	}
-	implementation("com.squareup.okhttp3:okhttp:4.9.2")
-	implementation("com.squareup.retrofit2:converter-gson:2.11.0")
+	implementation("com.squareup.retrofit2:retrofit:3.0.0")
+	implementation("com.squareup.retrofit2:converter-gson:3.0.0")
+	implementation(platform("com.squareup.okhttp3:okhttp-bom:4.12.0"))
+	implementation("com.squareup.okhttp3:okhttp")
 	implementation("org.apache.commons:commons-text:1.10.0")
 
 
@@ -32,7 +31,10 @@ dependencies {
 
 	implementation("co.aikar:acf-paper:0.5.1-SNAPSHOT")
 
-	testImplementation("org.junit.jupiter:junit-jupiter-api:5.7.0")
+	testImplementation("com.squareup.retrofit2:retrofit-mock:3.0.0")
+	testImplementation("com.squareup.okhttp3:mockwebserver:5.0.0-alpha.14")
+	testImplementation("com.squareup.okhttp3:mockwebserver3-junit5:5.0.0-alpha.14")
+	testImplementation(kotlin("test"))
 }
 
 bukkit {
@@ -67,4 +69,8 @@ tasks {
 		relocate("co.aikar.locales", "me.bristermitten.ppm.locales")
 	}
 
+	test {
+		useJUnitPlatform()
+	}
 }
+kotlin.compilerOptions.freeCompilerArgs.add("-Xwhen-guards")

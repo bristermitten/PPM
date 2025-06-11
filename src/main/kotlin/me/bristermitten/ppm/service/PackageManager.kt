@@ -1,8 +1,8 @@
 package me.bristermitten.ppm.service
 
 import me.bristermitten.ppm.entity.Package
+import me.bristermitten.ppm.entity.PackageId
 
-interface PackageManager
-{
-    fun installPackage(toDownload: Package)
+interface PackageManager<Id : PackageId> {
+	suspend fun installPackage(toDownload: Package<Id>)
 }

@@ -1,9 +1,9 @@
 package me.bristermitten.ppm.entity.meta
 
+import me.bristermitten.ppm.entity.PackageId
 import me.bristermitten.ppm.service.PackageManager
-import java.io.File
+import java.nio.file.Path
 
-interface LocalMetadataExtractor
-{
-    fun extractMetadata(pluginFile: File, packageManager: PackageManager): LocalPackageMetadata
+interface LocalMetadataExtractor<Id : PackageId> {
+	suspend fun extractMetadata(pluginFile: Path, packageManager: PackageManager<Id>): LocalPackageMetadata<Id>
 }

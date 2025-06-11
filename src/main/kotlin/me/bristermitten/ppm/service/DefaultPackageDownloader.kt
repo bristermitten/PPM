@@ -1,30 +1,24 @@
 package me.bristermitten.ppm.service
 
 import me.bristermitten.ppm.entity.Package
-import me.bristermitten.ppm.repository.PackageRepository
-import java.io.File
+import me.bristermitten.ppm.entity.PackageId
+import me.bristermitten.ppm.repository.AbstractPackageRepository
+import java.nio.file.Files
+import java.nio.file.Path
 import java.util.*
 
-class DefaultPackageDownloader(
-		private val repo: PackageRepository,
-		private val packageDir: File
-) : PackageDownloader
-{
-	override fun download(toDownload: Package): File
-	{
-		val downloadResponse = repo.getPackageContents(toDownload.id).execute()
+class DefaultPackageDownloader<Id : PackageId>(
+	private val repo: AbstractPackageRepository<Id>,
+	private val packageDir: Path
+) : PackageDownloader<Id> {
+
+	override suspend fun download(toDownload: Package<Id>): Path {
+		val response = repo.getPackageContents(toDownload.id)
 
 		val fileName = UUID.randomUUID().toString()
-		val response = downloadResponse.body()
-				?: throw IllegalArgumentException("$toDownload did not provide a response body.")
-
 
 		val file = packageDir.resolve(fileName)
-		val out = file.outputStream()
-
-		out.use {
-			it.write(response.bytes())
-		}
+		Files.write(file, response.bytes())
 		return file
 	}
 }
