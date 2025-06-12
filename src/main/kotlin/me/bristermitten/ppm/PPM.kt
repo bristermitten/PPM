@@ -20,6 +20,7 @@ import org.bukkit.plugin.java.JavaPlugin
 
 class PPM : JavaPlugin() {
 	override fun onEnable() {
+
 		val injector = MittenLib.withDefaults(this)
 			.addModule(PPMModule())
 			.build()
@@ -31,15 +32,15 @@ class PPM : JavaPlugin() {
 		val spigetRepo = injector.getInstance<SpigotPackageRepository>()
 		val githubRepo =
 			GithubReleasesPackageRepository("EssentialsX", "Essentials", injector.getInstance<GithubReleasesApi>())
-		val aggregateRepository = AggregateRepository(
-			listOf(spigetRepo, githubRepo)
-		)
+		val aggregateRepository = injector.getInstance<AggregateRepository>()
 
 		val parser = PluginYMLMetadataParser(this)
 		val downloader = DefaultPackageDownloader(aggregateRepository, pluginsDirectory.toPath())
 		val metadataExtractor = PluginYMLMetadataExtractor(parser, aggregateRepository)
-		val packageManager = PluginPackageManager(downloader, metadataExtractor)
 
+
+		aggregateRepository.addRepository(spigetRepo)
+		aggregateRepository.addRepository(githubRepo)
 
 		val manager = PaperCommandManager(this)
 		manager.enableUnstableAPI("help")

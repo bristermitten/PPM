@@ -1,5 +1,6 @@
 package me.bristermitten.ppm.service
 
+import com.google.inject.Inject
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -16,10 +17,11 @@ import okhttp3.ResponseBody
  * Aggregates a set of package repositories into a single repository.
  */
 class AggregateRepository
-	(
-	private val managers: List<AbstractPackageRepository<out PackageId>>
+@Inject constructor(
+	private val packageManager: PackageManager
 ) :
 	AbstractPackageRepository<PackageId>, PackageManager {
+	private val managers = mutableSetOf<AbstractPackageRepository<out PackageId>>()
 
 	override suspend fun getAll(): Set<Package<PackageId>> = coroutineScope {
 		managers.map {
@@ -50,12 +52,24 @@ class AggregateRepository
 
 
 	override suspend fun getPackageContents(id: PackageId): ResponseBody {
-		TODO()
+		return managers
+			.asFlow()
+			.map { it.getPackageContents(id) }
+			.firstOrNull()
+			?: throw IllegalArgumentException("No package found with ID $id")
 	}
 
 	override suspend fun installPackage(toDownload: Package<PackageId>) {
-//		managers.forEach { it.installPackage(toDownload) }
+		packageManager.installPackage(toDownload)
 	}
 
+	fun addRepository(repository: AbstractPackageRepository<out PackageId>) {
+		managers.add(repository)
+	}
+
+	fun addRepositories(vararg repositories: AbstractPackageRepository<out PackageId>): AggregateRepository {
+		managers.addAll(repositories)
+		return this
+	}
 
 }

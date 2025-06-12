@@ -2,7 +2,6 @@ package me.bristermitten.ppm.inject
 
 import com.google.gson.Gson
 import com.google.inject.Inject
-import com.google.inject.Provides
 import me.bristermitten.ppm.repository.GithubReleasesApi
 import me.bristermitten.ppm.repository.SpigetApi
 import retrofit2.Retrofit

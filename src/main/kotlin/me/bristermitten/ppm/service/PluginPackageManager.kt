@@ -1,6 +1,7 @@
 package me.bristermitten.ppm.service
 
 import com.google.common.net.MediaType
+import com.google.inject.Inject
 import me.bristermitten.ppm.entity.Package
 import me.bristermitten.ppm.entity.PackageId
 import me.bristermitten.ppm.entity.meta.LocalMetadataExtractor
@@ -11,9 +12,9 @@ import java.util.zip.ZipFile
 import kotlin.io.path.copyTo
 import kotlin.io.path.deleteIfExists
 
-class PluginPackageManager<Id : PackageId>(
+class PluginPackageManager @Inject constructor(
 	private val packageDownloader: PackageDownloader<PackageId>,
-	private val metadataExtractor: LocalMetadataExtractor<Id>
+	private val metadataExtractor: LocalMetadataExtractor<PackageId>
 ) : PackageManager {
 	override suspend fun installPackage(toDownload: Package<PackageId>) {
 		val downloadedPackage = packageDownloader.download(toDownload)

@@ -1,3 +1,5 @@
+package me.bristermitten.ppm
+
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.runBlocking
@@ -19,6 +21,7 @@ import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.create
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 
 
 @ExtendWith(MockWebServerExtension::class)
@@ -99,6 +102,7 @@ class GithubTest(private val mockWebServer: MockWebServer) {
 
 
 		val body = packageRepo.getPackageContents(packages.first().id)
+		assertNotNull(body)
 		assertEquals("application/zip", body.contentType()?.toString())
 
 	}

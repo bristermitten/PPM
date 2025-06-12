@@ -1,14 +1,15 @@
 package me.bristermitten.ppm.entity.meta
 
+import com.google.inject.Inject
 import me.bristermitten.ppm.entity.Package
 import me.bristermitten.ppm.entity.PackageId
 import me.bristermitten.ppm.entity.parseVersion
 import me.bristermitten.ppm.repository.AbstractPackageRepository
 import me.bristermitten.ppm.service.PackageManager
-import me.bristermitten.ppm.util.distanceTo
+import me.xdrop.fuzzywuzzy.FuzzySearch
 import java.nio.file.Path
 
-class PluginYMLMetadataExtractor<Id : PackageId>(
+class PluginYMLMetadataExtractor<Id : PackageId> @Inject constructor(
 	private val pluginYMLMetadataParser: PluginYMLMetadataParser,
 	private val packageRepository: AbstractPackageRepository<Id>
 ) : LocalMetadataExtractor<Id> {
@@ -33,15 +34,14 @@ class PluginYMLMetadataExtractor<Id : PackageId>(
 		dependencies: Set<String>,
 		packageManager: PackageManager
 	): Set<Package<Id>> {
-		return dependencies.mapNotNull {
-			val byName = packageRepository.searchByName(it)
+		return dependencies.mapNotNull { dependency ->
+			val byName = packageRepository.searchByName(dependency)
 
-			val matchingDependency = byName.minByOrNull { dependency ->
-				dependency.name.distanceTo(it)
-			}
+			val search = FuzzySearch.extractOne(dependency, byName) { it.name }
+			val matchingDependency = search.referent
 
 			if (matchingDependency == null) {
-				println("Warning: Plugin $source references a dependency that couldn't be found - $it")
+				println("Warning: Plugin $source references a dependency that couldn't be found - $dependency")
 				return@mapNotNull null
 			}
 

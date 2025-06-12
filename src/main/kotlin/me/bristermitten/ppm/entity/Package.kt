@@ -18,10 +18,10 @@ interface PackageId {
 	val numericId: Long
 
 	companion object {
+		private data class DefaultPackageId(override val numericId: Long) : PackageId
+
 		fun of(id: Long): PackageId {
-			return object : PackageId {
-				override val numericId: Long = id
-			}
+			return DefaultPackageId(id)
 		}
 	}
 }

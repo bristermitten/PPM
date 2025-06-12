@@ -31,7 +31,7 @@ interface AbstractPackageRepository<Id : PackageId> {
 	 */
 	suspend fun searchByName(name: String): Set<Package<Id>>
 
-	suspend fun getPackageContents(id: Id): ResponseBody
+	suspend fun getPackageContents(id: PackageId): ResponseBody?
 }
 
 interface PackageRepository<Id : PackageId> : AbstractPackageRepository<Id> {
@@ -43,4 +43,6 @@ interface PackageRepository<Id : PackageId> : AbstractPackageRepository<Id> {
 	 * @return A [Call] that returns the package if found, or null if not found.
 	 */
 	suspend fun getByIdExact(id: Id): Package<Id>?
+
+
 }

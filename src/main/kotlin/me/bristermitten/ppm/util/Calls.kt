@@ -1,7 +1,6 @@
 package me.bristermitten.ppm.util
 
 import okhttp3.Request
-import okhttp3.ResponseBody.Companion.toResponseBody
 import okio.Timeout
 import retrofit2.Call
 import retrofit2.Callback
@@ -69,36 +68,14 @@ fun <T, R> Call<T>.map(f: (T) -> R): Call<R> {
 	return MappedCall(this.clone(), f)
 }
 
-fun <T> sequenceCalls(calls: List<Call<T>>): Call<List<T>> {
-	return object : Call<List<T>> {
-		override fun clone(): Call<List<T>> {
-			return sequenceCalls(calls.map { it.clone() })
+suspend inline fun <T> runNulling404(crossinline f: suspend () -> T): T? {
+	try {
+		return f()
+	} catch (e: retrofit2.HttpException) {
+		if (e.code() == 404) {
+			return null
 		}
-
-		override fun execute(): Response<List<T>> {
-			val results = calls.map { it.execute() }
-			val failures = results.filterNot { it.isSuccessful }
-			if (failures.isNotEmpty()) {
-				val errorMessage = failures.joinToString("\n") { "Call failed with code ${it.code()}: ${it.message()}" }
-				return Response.error(500, errorMessage.toResponseBody())
-			}
-			val bodies = results.mapNotNull { it.body() }
-			return Response.success(bodies)
-		}
-
-		override fun isExecuted(): Boolean = calls.all { it.isExecuted }
-
-		override fun cancel() = calls.forEach { it.cancel() }
-
-		override fun isCanceled(): Boolean = calls.any { it.isCanceled }
-
-		override fun request(): Request = calls.first().request()
-
-		override fun timeout(): Timeout = calls.first().timeout()
-
-		override fun enqueue(callback: Callback<List<T>>) {
-			throw UnsupportedOperationException("Enqueue not supported for sequenceCalls")
-		}
+		throw e // rethrow other exceptions
 	}
 }
 

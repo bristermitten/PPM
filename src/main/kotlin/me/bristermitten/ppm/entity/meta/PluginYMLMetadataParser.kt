@@ -1,17 +1,17 @@
 package me.bristermitten.ppm.entity.meta
 
-import org.bukkit.plugin.java.JavaPlugin
+import com.google.inject.Inject
+import org.bukkit.plugin.Plugin
 import org.yaml.snakeyaml.DumperOptions
 import org.yaml.snakeyaml.LoaderOptions
 import org.yaml.snakeyaml.Yaml
 import org.yaml.snakeyaml.constructor.CustomClassLoaderConstructor
 import org.yaml.snakeyaml.representer.Representer
-import java.io.File
 import java.nio.file.Path
 import java.util.jar.JarFile
 
-class PluginYMLMetadataParser(
-	plugin: JavaPlugin
+class PluginYMLMetadataParser @Inject constructor(
+	plugin: Plugin
 ) {
 
 	private val yaml = Yaml(

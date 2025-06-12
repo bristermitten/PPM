@@ -5,7 +5,7 @@ import me.bristermitten.ppm.entity.Package
 import me.bristermitten.ppm.entity.PackageId
 import me.bristermitten.ppm.entity.meta.RemotePackageMetadata
 import me.bristermitten.ppm.entity.parseVersion
-import me.bristermitten.ppm.inject.APIFactory
+import me.bristermitten.ppm.util.runNulling404
 import okhttp3.ResponseBody
 import retrofit2.Call
 import retrofit2.http.GET
@@ -36,14 +36,15 @@ class GithubReleasesPackageRepository(
 		return getByIdExact(id)
 	}
 
-	override suspend fun getByIdExact(id: GithubPackageId): Package<GithubPackageId>? {
-		return getPackagesFromRelease(api.getRelease(owner, repo, id.releaseID)).firstOrNull()
+	override suspend fun getByIdExact(id: GithubPackageId): Package<GithubPackageId>? = runNulling404 {
+		getPackagesFromRelease(api.getRelease(owner, repo, id.releaseID)).firstOrNull()
 	}
 
 	/**
 	 * When searching for name on github, we usually search the _assets_ rather than the releases.
 	 */
 	override suspend fun searchByName(name: String): Set<Package<GithubPackageId>> {
+
 		return getAll()
 			.filter { asset -> asset.name.contains(name, true) }
 			.toSet()
@@ -58,7 +59,10 @@ class GithubReleasesPackageRepository(
 			}.toSet()
 	}
 
-	override suspend fun getPackageContents(id: GithubPackageId): ResponseBody {
+	override suspend fun getPackageContents(id: PackageId): ResponseBody? {
+		if (id !is GithubPackageId) {
+			return null
+		}
 		return api.getAssetContents(owner, repo, id.assetID)
 	}
 }

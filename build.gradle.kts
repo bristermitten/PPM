@@ -13,6 +13,7 @@ repositories {
 	maven("https://oss.sonatype.org/content/groups/public/")
 	maven("https://repo.aikar.co/content/groups/aikar/")
 	maven("https://repo.bristermitten.me/public/")
+	maven("https://repo.papermc.io/repository/maven-public")
 }
 
 dependencies {
@@ -21,9 +22,9 @@ dependencies {
 	implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")
 
 	//mittenlib
-	implementation("me.bristermitten:mittenlib-core:4.2.2-SNAPSHOT")
-	implementation("me.bristermitten:mittenlib-commands:4.2.2-SNAPSHOT")
-	implementation("dev.misfitlabs.kotlinguice4:kotlin-guice:3.0.0")  {
+	implementation("me.bristermitten:mittenlib-core:4.2.3-SNAPSHOT")
+	implementation("me.bristermitten:mittenlib-commands:4.2.3-SNAPSHOT")
+	implementation("dev.misfitlabs.kotlinguice4:kotlin-guice:3.0.0") {
 		exclude(group = "com.google.inject", module = "guice")
 	}
 
@@ -33,6 +34,7 @@ dependencies {
 	implementation(platform("com.squareup.okhttp3:okhttp-bom:4.12.0"))
 	implementation("com.squareup.okhttp3:okhttp")
 	implementation("org.apache.commons:commons-text:1.10.0")
+	implementation("me.xdrop:fuzzywuzzy:1.4.0")
 
 
 	compileOnly("org.yaml:snakeyaml:2.0")
@@ -42,7 +44,11 @@ dependencies {
 	testImplementation("com.squareup.retrofit2:retrofit-mock:3.0.0")
 	testImplementation("com.squareup.okhttp3:mockwebserver:5.0.0-alpha.14")
 	testImplementation("com.squareup.okhttp3:mockwebserver3-junit5:5.0.0-alpha.14")
+
 	testImplementation(kotlin("test"))
+	testImplementation(kotlin("test-junit5"))
+	testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-debug:1.4.0")
+	testImplementation("org.mockbukkit.mockbukkit:mockbukkit-v1.21:4.0.0")
 }
 
 bukkit {
@@ -52,7 +58,7 @@ bukkit {
 	main = "me.bristermitten.ppm.PPM"
 	authors = listOf("BristerMitten")
 	description = "A package manager for Minecraft Plugins"
-
+	apiVersion = "1.21"
 }
 
 
@@ -61,7 +67,9 @@ tasks.withType(xyz.jpenilla.runtask.task.AbstractRun::class) {
 		vendor = JvmVendorSpec.JETBRAINS
 		languageVersion = JavaLanguageVersion.of(21)
 	}
-	jvmArgs("-XX:+AllowEnhancedClassRedefinition")
+	jvmArgs("-XX:+AllowEnhancedClassRedefinition -ea")
+	systemProperties["kotlinx.coroutines.debug"] = "on"
+
 }
 
 

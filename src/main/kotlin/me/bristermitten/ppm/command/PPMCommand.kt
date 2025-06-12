@@ -60,6 +60,7 @@ class PPMCommand(
 	@Subcommand("install|i")
 	@Description("Install a package by its numerical id")
 	fun install(sender: CommandSender, packageId: PackageId) = runBlocking {
+		sender.sendMessage("${ChatColor.YELLOW}Installing package with ID $packageId...")
 		val found = repository.getById(packageId)
 		if (found == null) {
 			sender.sendMessage("${ChatColor.RED}No package found with ID $packageId")
