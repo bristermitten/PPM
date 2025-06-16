@@ -71,6 +71,7 @@ class BasicTest {
 
 		aggregateRepository.installPackage(byId)
 
+		@Suppress("removal", "DEPRECATION") // i dont care!
 		MockBukkit.getMock()!!.pluginManager.assertEventFired(PluginEnableEvent::class.java) {
 			it.plugin.name == "Message" // this is probably an unsustainable test
 		}
