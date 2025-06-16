@@ -2,6 +2,7 @@ package me.bristermitten.ppm.repository
 
 import me.bristermitten.ppm.entity.Package
 import me.bristermitten.ppm.entity.PackageId
+import me.bristermitten.ppm.search.SearchResult
 import okhttp3.ResponseBody
 import retrofit2.Call
 
@@ -29,7 +30,7 @@ interface AbstractPackageRepository<Id : PackageId> {
 	 * @param name The name to search for.
 	 * @return A [Call] that returns a set of packages matching the name.
 	 */
-	suspend fun searchByName(name: String): Set<Package<Id>>
+	suspend fun searchByName(name: String): Set<SearchResult<Package<Id>>>
 
 	suspend fun getPackageContents(id: PackageId): ResponseBody?
 }

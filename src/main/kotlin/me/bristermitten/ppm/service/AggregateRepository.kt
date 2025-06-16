@@ -11,6 +11,8 @@ import kotlinx.coroutines.flow.reduce
 import me.bristermitten.ppm.entity.Package
 import me.bristermitten.ppm.entity.PackageId
 import me.bristermitten.ppm.repository.AbstractPackageRepository
+import me.bristermitten.ppm.search.SearchResult
+import me.bristermitten.ppm.search.SearchService
 import okhttp3.ResponseBody
 
 /**
@@ -18,7 +20,8 @@ import okhttp3.ResponseBody
  */
 class AggregateRepository
 @Inject constructor(
-	private val packageManager: PackageManager
+	private val packageManager: PackageManager,
+	private val searchService: SearchService
 ) :
 	AbstractPackageRepository<PackageId>, PackageManager {
 	private val managers = mutableSetOf<AbstractPackageRepository<out PackageId>>()
@@ -40,14 +43,11 @@ class AggregateRepository
 			.firstOrNull { it != null }
 	}
 
-	override suspend fun searchByName(name: String): Set<Package<PackageId>> {
-
-		return managers
-			.asFlow()
-			.map { it.searchByName(name) }
-			.map { it.toSet() }
-			.reduce { acc, set -> acc + set }
-			.toSet()
+	@Suppress("UNCHECKED_CAST")
+	override suspend fun searchByName(name: String): Set<SearchResult<Package<PackageId>>> {
+		// Use the search service to search across all repositories
+		// The repositories are already added to the search service when they're added to this repository
+		return searchService.search(name).toSet()
 	}
 
 
@@ -65,10 +65,12 @@ class AggregateRepository
 
 	fun addRepository(repository: AbstractPackageRepository<out PackageId>) {
 		managers.add(repository)
+		searchService.addRepository(repository)
 	}
 
 	fun addRepositories(vararg repositories: AbstractPackageRepository<out PackageId>): AggregateRepository {
 		managers.addAll(repositories)
+		searchService.addRepositories(*repositories)
 		return this
 	}
 

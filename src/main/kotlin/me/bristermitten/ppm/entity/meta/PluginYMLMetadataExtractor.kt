@@ -35,16 +35,19 @@ class PluginYMLMetadataExtractor<Id : PackageId> @Inject constructor(
 		packageManager: PackageManager
 	): Set<Package<Id>> {
 		return dependencies.mapNotNull { dependency ->
-			val byName = packageRepository.searchByName(dependency)
+			val searchResults = packageRepository.searchByName(dependency)
 
-			val search = FuzzySearch.extractOne(dependency, byName) { it.name }
+			// Extract the packages from the search results
+			val packages = searchResults.map { it.item }
+
+			// Use FuzzySearch on the package names
+			val search = FuzzySearch.extractOne(dependency, packages) { it.name }
 			val matchingDependency = search.referent
 
 			if (matchingDependency == null) {
 				println("Warning: Plugin $source references a dependency that couldn't be found - $dependency")
 				return@mapNotNull null
 			}
-
 
 			packageManager.installPackage(matchingDependency)
 			println("Downloaded dependency ${matchingDependency.name}")

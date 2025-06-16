@@ -5,7 +5,9 @@ import me.bristermitten.ppm.entity.Package
 import me.bristermitten.ppm.entity.PackageId
 import me.bristermitten.ppm.entity.meta.RemotePackageMetadata
 import me.bristermitten.ppm.entity.parseVersion
+import me.bristermitten.ppm.search.SearchResult
 import me.bristermitten.ppm.util.runNulling404
+import me.xdrop.fuzzywuzzy.FuzzySearch
 import okhttp3.ResponseBody
 import retrofit2.Call
 import retrofit2.http.GET
@@ -42,12 +44,43 @@ class GithubReleasesPackageRepository(
 
 	/**
 	 * When searching for name on github, we usually search the _assets_ rather than the releases.
+	 * We prioritise matches in the repository name over matches in asset names.
 	 */
-	override suspend fun searchByName(name: String): Set<Package<GithubPackageId>> {
+	override suspend fun searchByName(name: String): Set<SearchResult<Package<GithubPackageId>>> {
+		val allPackages = getAll()
+		val results = mutableSetOf<SearchResult<Package<GithubPackageId>>>()
 
-		return getAll()
-			.filter { asset -> asset.name.contains(name, true) }
-			.toSet()
+		// Check for repo name match - highest priority (score 80-100)
+		val repoNameToCheck = "$owner/$repo"
+		val repoScore = FuzzySearch.extractOne(
+			name.lowercase(), listOf(
+				repoNameToCheck.lowercase(),
+				owner.lowercase(), repo.lowercase()
+			)
+		)
+			.score
+
+		// For each package, calculate a score based on both repo name and asset name
+		allPackages.forEach { pkg ->
+			// Calculate asset name score (0-70)
+			val assetNameScore = FuzzySearch.ratio(name.lowercase(), pkg.name.lowercase())
+
+			// Final score combines repo match and asset match, with repo match weighted more heavily
+			val finalScore = if (repoScore > 80) {
+				// If repo name is a good match, boost the score
+				minOf(100, assetNameScore + ((repoScore - 80) * 2))
+			} else {
+				// Otherwise, just use the asset name score
+				assetNameScore
+			}
+
+			// Only include results with a minimum score
+			if (finalScore > 40) {
+				results.add(SearchResult(pkg, finalScore))
+			}
+		}
+
+		return results
 	}
 
 

@@ -31,10 +31,10 @@ class PPMCommand(
 			return@runBlocking
 		}
 
-		found.sortedBy {
-			it.name.distanceTo(packageName)
-		}.forEach {
-			sender.sendMessage("${ChatColor.GREEN}${it.id}. ${it.name} - ${it.description}")
+		// Sort by score (descending) and then display
+		found.sortedByDescending { it.score }.forEach { result ->
+			val pkg = result.item
+			sender.sendMessage("${ChatColor.GREEN}${pkg.id}. ${pkg.name} - ${pkg.description} (Score: ${result.score})")
 		}
 	}
 
@@ -42,17 +42,17 @@ class PPMCommand(
 	@Description("Search for plugins by name, and install the first matching one")
 	fun install(sender: CommandSender, packageName: String) = runBlocking {
 		val found = repository.searchByName(packageName)
-		val first = found.minByOrNull {
-			it.name.distanceTo(packageName)
-		}
+		// Get the highest scored result
+		val first = found.maxByOrNull { it.score }
 		if (first == null) {
 			sender.sendMessage("${ChatColor.RED}No package found with name $packageName")
 			return@runBlocking
 		}
 
-		sender.sendMessage("${ChatColor.GREEN}Installing $packageName...")
+		val pkg = first.item
+		sender.sendMessage("${ChatColor.GREEN}Installing ${pkg.name}...")
 		runBlocking {
-			repository.installPackage(first)
+			repository.installPackage(pkg)
 			sender.sendMessage("${ChatColor.GREEN}Done!")
 		}
 	}
