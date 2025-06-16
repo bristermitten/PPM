@@ -68,27 +68,4 @@ class SearchTest {
 
 		assertEquals(listOf(highScore, mediumScore, lowScore), sorted)
 	}
-
-	@Test
-	fun testSearchScoring() {
-		// This test demonstrates how scoring works for different types of matches
-
-		// Example: GitHub repository with exact name match should score higher
-		val exactRepoMatch = 95 // High score for exact repo name match
-
-		// Example: GitHub artifact with partial name match
-		val partialArtifactMatch = 75 // Medium score for artifact name match
-
-		// Example: Spigot plugin with similar name
-		val spigotSimilarMatch = 65 // Lower score for Spigot match
-
-		// Verify the expected priority order
-		assertTrue(exactRepoMatch > partialArtifactMatch)
-		assertTrue(partialArtifactMatch > spigotSimilarMatch)
-
-		// This demonstrates that our scoring system correctly prioritizes:
-		// 1. Exact repository name matches (highest priority)
-		// 2. Artifact name matches within matching repositories
-		// 3. Matches from other sources like Spigot (lower priority)
-	}
 }
